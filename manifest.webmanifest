@@ -1,6 +1,6 @@
 {
-  "name": "Classroom Hub - Uji Koneksi",
-  "short_name": "Uji Hub",
+  "name": "Classroom Hub",
+  "short_name": "Kelas",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f2ec",

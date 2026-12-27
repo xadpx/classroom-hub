@@ -4,82 +4,88 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#f5f2ec">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>Uji Koneksi · Classroom Hub</title>
-  <script src="https://accounts.google.com/gsi/client" async></script>
-  <style>
-    body { margin: 0 auto; max-width: 560px; padding: 24px 20px; background: #f5f2ec; color: #2b2723; font: 17px/1.45 "Source Sans 3", system-ui, sans-serif; }
-    h1 { font-size: 28px; margin: 0 0 4px; }
-    button { display: block; width: 100%; min-height: 48px; margin: 10px 0; border: 0; border-radius: 6px; background: #9c4a2a; color: #fff; font: inherit; font-weight: 700; }
-    button:disabled { background: #e9e4db; color: #5a534b; }
-    #signin { min-height: 44px; margin: 10px 0; }
-    pre { background: #fff; padding: 12px; min-height: 160px; white-space: pre-wrap; word-break: break-word; font-size: 14px; }
-  </style>
+  <title>Classroom Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <h1>Uji koneksi</h1>
-  <p>Jalankan berurutan. Pakai data contoh saja.</p>
+  <section id="masuk" hidden>
+    <h1>Classroom Hub</h1>
+    <p>Masuk dengan akun Google yang terdaftar.</p>
+    <div id="tombol-google"></div>
+    <p id="pesan-masuk" class="galat" role="alert"></p>
+  </section>
 
-  <button id="ping">1. Hubungi Apps Script</button>
-  <p>2. Masuk dengan Google</p>
-  <div id="signin"></div>
-  <button id="write" disabled>3. Tulis satu baris</button>
-  <button id="again" disabled>4. Kirim ulang baris yang sama</button>
-  <pre id="log" aria-live="polite"></pre>
+  <div id="aplikasi" hidden>
+    <header>
+      <b class="merek">Classroom Hub</b>
+      <span id="nama-kelas"></span>
+      <span id="status" role="status"></span>
+    </header>
+    <nav aria-label="Menu utama">
+      <a href="#hari-ini">Hari Ini</a>
+      <a href="#presensi">Presensi</a>
+      <a href="#nilai">Nilai</a>
+      <a href="#siswa">Siswa</a>
+      <a href="#lainnya">Lainnya</a>
+    </nav>
+    <main>
+      <section id="hal-siswa">
+        <div class="judul">
+          <h1>Siswa</h1>
+          <span id="jumlah"></span>
+        </div>
+        <div class="alat">
+          <input id="cari" type="search" placeholder="Cari nama atau NIS" aria-label="Cari siswa">
+          <button id="tambah" class="utama">Tambah siswa</button>
+          <button id="buka-impor">Impor Excel</button>
+        </div>
+        <table>
+          <thead><tr><th>No</th><th>Nama</th><th class="lebar">NIS</th><th class="lebar">NISN</th><th class="lebar">L/P</th></tr></thead>
+          <tbody id="daftar"></tbody>
+        </table>
+        <p id="kosong" hidden></p>
+      </section>
+      <section id="hal-lain" hidden>
+        <h1 id="judul-lain"></h1>
+        <p>Bagian ini belum dibuat.</p>
+        <button id="keluar" hidden>Keluar dari akun</button>
+      </section>
+    </main>
+  </div>
 
-  <script>
-    // ===== ISI DUA NILAI INI =====
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzwtFxXo-voevn9sP1cZ-b5qjZTF73Bso31MvNV-SyyqBgkOghQ3YvQSgvQ5vqr1PaobQ/exec';     // berakhiran /exec
-    const CLIENT_ID = '69606133409-00eodpfu92knbgvgdjcb1eclf1v0dk8j.apps.googleusercontent.com';     // berakhiran .apps.googleusercontent.com
-    // =============================
+  <dialog id="form-siswa">
+    <form method="dialog" id="isian">
+      <h2 id="judul-form"></h2>
+      <label>Nama <input name="nama" required maxlength="100" autocomplete="off"></label>
+      <label>No absen <input name="no_absen" type="number" min="1" max="99" inputmode="numeric"></label>
+      <label>NIS <input name="nis" inputmode="numeric" pattern="\d{0,20}"></label>
+      <label>NISN <input name="nisn" inputmode="numeric" pattern="(\d{10})?" title="10 angka"></label>
+      <label>Jenis kelamin
+        <select name="jk"><option value=""></option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+      </label>
+      <p class="galat" role="alert"></p>
+      <button class="utama" value="simpan">Simpan</button>
+      <button type="button" data-tutup>Batal</button>
+      <button type="button" id="hapus" class="bahaya">Hapus siswa</button>
+    </form>
+  </dialog>
 
-    const $ = (id) => document.getElementById(id);
-    let idToken = null;
-    let lastMutation = null;
+  <dialog id="form-impor">
+    <h2>Impor dari Excel</h2>
+    <p>Kolom: <b>No Absen, Nama, NIS, NISN, JK</b>. Hanya Nama yang wajib.</p>
+    <button type="button" id="templat">Unduh templat</button>
+    <label>Berkas .xlsx <input type="file" id="berkas" accept=".xlsx,.xls,.csv"></label>
+    <p id="pratinjau"></p>
+    <p class="galat" role="alert"></p>
+    <button type="button" id="kirim-impor" class="utama" disabled>Impor</button>
+    <button type="button" data-tutup>Tutup</button>
+  </dialog>
 
-    function log(label, data) {
-      $('log').textContent += label + ' ' + (data ? JSON.stringify(data) : '') + '\n';
-    }
-
-    async function call(body) {
-      const started = performance.now();
-      // text/plain agar browser tidak mengirim preflight OPTIONS.
-      const options = body
-        ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }
-        : { method: 'GET' };
-      try {
-        const res = await fetch(API_URL, options);
-        const data = await res.json();
-        log('(' + Math.round(performance.now() - started) + ' ms)', data);
-        return data;
-      } catch (err) {
-        log('GAGAL:', { pesan: String(err), online: navigator.onLine });
-        return null;
-      }
-    }
-
-    $('ping').onclick = () => call();
-
-    $('write').onclick = () => {
-      lastMutation = { action: 'write', mutationId: crypto.randomUUID(), catatan: 'uji dari ' + (innerWidth < 700 ? 'HP' : 'laptop') };
-      $('again').disabled = false;
-      call({ ...lastMutation, idToken });
-    };
-
-    $('again').onclick = () => call({ ...lastMutation, idToken });
-
-    addEventListener('load', () => {
-      if (!window.google) { log('Pustaka login Google tidak termuat.'); return; }
-      google.accounts.id.initialize({
-        client_id: CLIENT_ID,
-        callback: async (response) => {
-          idToken = response.credential;
-          const data = await call({ action: 'whoami', idToken });
-          $('write').disabled = !(data && data.ok);
-        }
-      });
-      google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large' });
-    });
-  </script>
+  <script src="config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <script src="app.js"></script>
 </body>
 </html>
