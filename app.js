@@ -25,6 +25,7 @@ const PESAN = {
   SESI_KEDALUWARSA: 'Sesi berakhir. Silakan masuk lagi.',
   NIS_SUDAH_DIPAKAI: 'NIS sudah dipakai siswa lain',
   KONFLIK: 'Data ini sudah diubah dari tempat lain. Tutup lalu buka lagi.',
+  KONFLIK_PRESENSI: 'Presensi tanggal ini sudah diubah dari perangkat lain. Pilih ulang tanggalnya.',
   SUDAH_DIHAPUS: 'Siswa ini sudah dihapus.',
   DATA_TIDAK_SAH: 'Data tidak sah',
   SERVER_SIBUK: 'Server sibuk. Coba lagi.',
@@ -98,6 +99,7 @@ async function muat() {
   kelasId = data.kelas[0] && data.kelas[0].kelas_id;
   $('#nama-kelas').textContent = data.kelas[0] ? data.kelas[0].nama : 'Belum ada kelas';
   gambar();
+  rute();
 }
 
 /* ---------- Tampilan ---------- */
@@ -109,10 +111,12 @@ function rute() {
     else a.removeAttribute('aria-current');
   });
   $('#hal-siswa').hidden = hal !== 'siswa';
-  $('#hal-lain').hidden = hal === 'siswa';
+  $('#hal-presensi').hidden = hal !== 'presensi';
+  $('#hal-lain').hidden = hal === 'siswa' || hal === 'presensi';
   const tautan = $('nav a[href="#' + hal + '"]');
   $('#judul-lain').textContent = tautan ? tautan.textContent : '';
   $('#keluar').hidden = hal !== 'lainnya';
+  if (hal === 'presensi' && window.bukaPresensi) bukaPresensi();
 }
 
 function siswaKelas() {

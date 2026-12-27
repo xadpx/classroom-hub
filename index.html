@@ -48,6 +48,30 @@
         </table>
         <p id="kosong" hidden></p>
       </section>
+      <section id="hal-presensi" hidden>
+        <div class="judul">
+          <h1>Presensi</h1>
+          <span id="ringkas"></span>
+        </div>
+        <div class="pilih">
+          <button id="mode-harian" aria-pressed="true">Harian</button>
+          <button id="mode-rekap" aria-pressed="false">Rekap bulan</button>
+        </div>
+        <div id="harian">
+          <label>Tanggal <input type="date" id="tanggal"></label>
+          <p id="info-presensi" role="status"></p>
+          <ul id="absen"></ul>
+          <div class="aksi"><button id="simpan-presensi" class="utama" disabled>Simpan presensi</button></div>
+        </div>
+        <div id="rekap" hidden>
+          <label>Bulan <input type="month" id="bulan"></label>
+          <p id="info-rekap" role="status"></p>
+          <table>
+            <thead><tr><th>No</th><th>Nama</th><th>H</th><th>S</th><th>I</th><th>A</th></tr></thead>
+            <tbody id="isi-rekap"></tbody>
+          </table>
+        </div>
+      </section>
       <section id="hal-lain" hidden>
         <h1 id="judul-lain"></h1>
         <p>Bagian ini belum dibuat.</p>
@@ -73,6 +97,16 @@
     </form>
   </dialog>
 
+  <dialog id="form-status">
+    <h2 id="nama-status"></h2>
+    <button type="button" data-status="H">Hadir</button>
+    <button type="button" data-status="S">Sakit</button>
+    <button type="button" data-status="I">Izin</button>
+    <button type="button" data-status="A">Tanpa keterangan</button>
+    <label>Catatan (opsional) <input id="catatan" maxlength="200" autocomplete="off"></label>
+    <button type="button" data-tutup>Batal</button>
+  </dialog>
+
   <dialog id="form-impor">
     <h2>Impor dari Excel</h2>
     <p>Kolom: <b>No Absen, Nama, NIS, NISN, JK</b>. Hanya Nama yang wajib.</p>
@@ -87,5 +121,6 @@
   <script src="config.js"></script>
   <script src="https://accounts.google.com/gsi/client" async></script>
   <script src="app.js"></script>
+  <script src="presensi.js"></script>
 </body>
 </html>
