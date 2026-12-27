@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Uji Koneksi · Classroom Hub</title>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <style>
+    body { margin: 0 auto; max-width: 560px; padding: 24px 20px; background: #f5f2ec; color: #2b2723; font: 17px/1.45 "Source Sans 3", system-ui, sans-serif; }
+    h1 { font-size: 28px; margin: 0 0 4px; }
+    button { display: block; width: 100%; min-height: 48px; margin: 10px 0; border: 0; border-radius: 6px; background: #9c4a2a; color: #fff; font: inherit; font-weight: 700; }
+    button:disabled { background: #e9e4db; color: #5a534b; }
+    #signin { min-height: 44px; margin: 10px 0; }
+    pre { background: #fff; padding: 12px; min-height: 160px; white-space: pre-wrap; word-break: break-word; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Uji koneksi</h1>
+  <p>Jalankan berurutan. Pakai data contoh saja.</p>
+
+  <button id="ping">1. Hubungi Apps Script</button>
+  <p>2. Masuk dengan Google</p>
+  <div id="signin"></div>
+  <button id="write" disabled>3. Tulis satu baris</button>
+  <button id="again" disabled>4. Kirim ulang baris yang sama</button>
+  <pre id="log" aria-live="polite"></pre>
+
+  <script>
+    // ===== ISI DUA NILAI INI =====
+    const API_URL = 'ISI_URL_WEB_APP';     // berakhiran /exec
+    const CLIENT_ID = 'ISI_CLIENT_ID';     // berakhiran .apps.googleusercontent.com
+    // =============================
+
+    const $ = (id) => document.getElementById(id);
+    let idToken = null;
+    let lastMutation = null;
+
+    function log(label, data) {
+      $('log').textContent += label + ' ' + (data ? JSON.stringify(data) : '') + '\n';
+    }
+
+    async function call(body) {
+      const started = performance.now();
+      // text/plain agar browser tidak mengirim preflight OPTIONS.
+      const options = body
+        ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }
+        : { method: 'GET' };
+      try {
+        const res = await fetch(API_URL, options);
+        const data = await res.json();
+        log('(' + Math.round(performance.now() - started) + ' ms)', data);
+        return data;
+      } catch (err) {
+        log('GAGAL:', { pesan: String(err), online: navigator.onLine });
+        return null;
+      }
+    }
+
+    $('ping').onclick = () => call();
+
+    $('write').onclick = () => {
+      lastMutation = { action: 'write', mutationId: crypto.randomUUID(), catatan: 'uji dari ' + (innerWidth < 700 ? 'HP' : 'laptop') };
+      $('again').disabled = false;
+      call({ ...lastMutation, idToken });
+    };
+
+    $('again').onclick = () => call({ ...lastMutation, idToken });
+
+    addEventListener('load', () => {
+      if (!window.google) { log('Pustaka login Google tidak termuat.'); return; }
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: async (response) => {
+          idToken = response.credential;
+          const data = await call({ action: 'whoami', idToken });
+          $('write').disabled = !(data && data.ok);
+        }
+      });
+      google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large' });
+    });
+  </script>
+</body>
+</html>
