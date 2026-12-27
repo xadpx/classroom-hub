@@ -72,6 +72,30 @@
           </table>
         </div>
       </section>
+      <section id="hal-nilai" hidden>
+        <div class="judul">
+          <h1>Nilai</h1>
+          <span id="status-nilai" role="status"></span>
+        </div>
+        <div class="pilih">
+          <button id="mode-isi" aria-pressed="true">Isi nilai</button>
+          <button id="mode-rata" aria-pressed="false">Rata-rata</button>
+        </div>
+        <div id="isi">
+          <label>Mata pelajaran <select id="mapel"></select></label>
+          <div class="alat-nilai">
+            <button id="tambah-penilaian" class="utama">Tambah penilaian</button>
+            <button id="urut">Isi berurutan</button>
+            <button id="kirim-nilai">Simpan sekarang</button>
+          </div>
+          <div class="gulir"><table id="tabel-nilai"></table></div>
+          <p class="petunjuk">Ketuk judul kolom untuk mengisi, mengubah nama, atau menghapus. Di laptop: Enter pindah ke bawah, dan satu kolom dari Excel bisa ditempel.</p>
+        </div>
+        <div id="rata" hidden>
+          <div class="gulir"><table id="tabel-rata"></table></div>
+          <p class="petunjuk">Rata-rata akhir adalah rata-rata dari mata pelajaran yang sudah punya nilai.</p>
+        </div>
+      </section>
       <section id="hal-lain" hidden>
         <h1 id="judul-lain"></h1>
         <p>Bagian ini belum dibuat.</p>
@@ -107,6 +131,26 @@
     <button type="button" data-tutup>Batal</button>
   </dialog>
 
+  <dialog id="form-penilaian">
+    <h2 id="judul-penilaian"></h2>
+    <label>Nama penilaian <input id="nama-penilaian" maxlength="40" autocomplete="off" placeholder="mis. UH 1"></label>
+    <p class="galat" role="alert"></p>
+    <button type="button" id="simpan-penilaian" class="utama">Simpan</button>
+    <button type="button" id="isi-kolom">Isi berurutan</button>
+    <button type="button" data-tutup>Batal</button>
+    <button type="button" id="hapus-penilaian" class="bahaya">Hapus penilaian</button>
+  </dialog>
+
+  <dialog id="form-urut">
+    <p id="info-urut"></p>
+    <h2 id="nama-urut"></h2>
+    <label>Nilai (0–100) <input id="skor-urut" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label>
+    <p class="galat" role="alert"></p>
+    <button type="button" id="maju" class="utama">Berikutnya</button>
+    <button type="button" id="mundur">Sebelumnya</button>
+    <button type="button" id="selesai">Selesai</button>
+  </dialog>
+
   <dialog id="form-impor">
     <h2>Impor dari Excel</h2>
     <p>Kolom: <b>No Absen, Nama, NIS, NISN, JK</b>. Hanya Nama yang wajib.</p>
@@ -122,5 +166,6 @@
   <script src="https://accounts.google.com/gsi/client" async></script>
   <script src="app.js"></script>
   <script src="presensi.js"></script>
+  <script src="nilai.js"></script>
 </body>
 </html>

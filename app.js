@@ -26,6 +26,7 @@ const PESAN = {
   NIS_SUDAH_DIPAKAI: 'NIS sudah dipakai siswa lain',
   KONFLIK: 'Data ini sudah diubah dari tempat lain. Tutup lalu buka lagi.',
   KONFLIK_PRESENSI: 'Presensi tanggal ini sudah diubah dari perangkat lain. Pilih ulang tanggalnya.',
+  PENILAIAN_DIHAPUS: 'Penilaian ini sudah dihapus.',
   SUDAH_DIHAPUS: 'Siswa ini sudah dihapus.',
   DATA_TIDAK_SAH: 'Data tidak sah',
   SERVER_SIBUK: 'Server sibuk. Coba lagi.',
@@ -112,11 +113,13 @@ function rute() {
   });
   $('#hal-siswa').hidden = hal !== 'siswa';
   $('#hal-presensi').hidden = hal !== 'presensi';
-  $('#hal-lain').hidden = hal === 'siswa' || hal === 'presensi';
+  $('#hal-nilai').hidden = hal !== 'nilai';
+  $('#hal-lain').hidden = ['siswa', 'presensi', 'nilai'].includes(hal);
   const tautan = $('nav a[href="#' + hal + '"]');
   $('#judul-lain').textContent = tautan ? tautan.textContent : '';
   $('#keluar').hidden = hal !== 'lainnya';
   if (hal === 'presensi' && window.bukaPresensi) bukaPresensi();
+  if (hal === 'nilai' && window.bukaNilai) bukaNilai();
 }
 
 function siswaKelas() {
